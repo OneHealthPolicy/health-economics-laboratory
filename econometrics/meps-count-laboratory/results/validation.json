@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "unique keys and expected row counts",
+    "annual/monthly reconciliation",
+    "ineligible months remain missing",
+    "nonnegative integer outcomes",
+    "binomial support",
+    "positive domain weights",
+    "Poisson/NB2/truncated likelihood comparison with scipy",
+    "shared gamma joint probability agrees with NB total",
+    "all model fits converge with small score"
+  ]
+}

@@ -1,0 +1,13 @@
+field,source
+weight,PERWT23F
+stratum,VARSTR
+psu,VARPSU
+panel,PANEL
+age,AGE31X
+health,RTHLTH31
+income_ratio,POVLEV23
+office,OBTOTV23
+emergency,ERTOT23
+inpatient,IPDIS23
+prescriptions,RXTOT23
+outpatient,OPTOTV23

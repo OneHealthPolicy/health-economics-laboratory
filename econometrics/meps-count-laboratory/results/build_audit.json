@@ -1,0 +1,23 @@
+{
+  "source_n": 18919,
+  "event_n": 135096,
+  "positive_weight_n": 18463,
+  "adult_n": 14964,
+  "stable_year_n": 17732,
+  "annual_eligible_n": 14141,
+  "monthly_eligible_n": 14141,
+  "event_total_mismatch_n": 0,
+  "unknown_event_date_n": 0,
+  "sources": [
+    {
+      "puf": "h251",
+      "url": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h251/h251dta.zip",
+      "sha256": "82e321f4b372043154355de3257758a89728873b171ef2d12f5efff01fb7c0b1"
+    },
+    {
+      "puf": "h248g",
+      "url": "https://meps.ahrq.gov/mepsweb/data_files/pufs/h248g/h248gdta.zip",
+      "sha256": "db15dd56c6a7f423a78204b72b3d4592a97d18f80c52b674c5267e770c4251eb"
+    }
+  ]
+}

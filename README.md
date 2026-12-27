@@ -19,6 +19,10 @@ Applications are designed to support:
 | OHP-001 | Bayesian Classification Accuracy Calculator | In development |
 | OHP-002 | PBM Spread Pricing Simulator | In development |
 
+## Econometrics for Health Economists
+
+The [MEPS Count Outcomes Laboratory](econometrics/meps-count-laboratory/) provides Python code to download AHRQ public-use files, construct annual and monthly analytic datasets, and estimate binomial, Poisson, negative binomial, hurdle, and related count equations. Documentation, worked exercises, and executed validation results accompany the code.
+
 ## Founder
 
 Maurice L. Moffett, PhD  
