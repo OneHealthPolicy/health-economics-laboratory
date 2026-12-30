@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rural Emergency Service Readiness Laboratory | One Health Policy</title>
+<meta name="description" content="Explore capability-adjusted emergency service readiness and the economics of capacity with an interactive causal loop walkthrough and M/M/c queuing calculator.">
+<style>
+:root {
+  --navy:#17354e;--teal:#146f68;--ink:#243a4a;--subtle:#526777;--line:#d8e2e8;
+  --pale:#f0f4f7;--white:#fff;--amber:#a65e20;--background:#fff;--foreground:#243a4a;
+  --muted:#f0f4f7;--muted-foreground:#526777;--border:#ccd9e2;--viz-series-1:#146f68;
+  --font-size-base:15px;--primary:#17354e;--primary-foreground:#fff;--shadow:0 3px 16px #17354e0d;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f7f9fa;color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--teal)}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #005f9e;outline-offset:3px}
+header{background:var(--navy);color:white;padding:18px max(20px,calc((100vw - 1240px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header a{color:white;text-decoration:none}.brand{font-weight:800;font-size:19px}.nav{font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+main{max-width:1280px;margin:auto;padding:30px 20px 56px}
+h1,h2,h3{color:var(--navy);line-height:1.2;margin:0 0 12px}h1{font-size:clamp(30px,4vw,45px);letter-spacing:-.03em}h2{font-size:24px}h3{font-size:17px}p{margin:0 0 13px}
+.eyebrow{color:var(--teal);font-weight:700;font-size:13px;letter-spacing:.035em;margin:0 0 10px}.lead{font-size:18px;color:var(--subtle);max-width:950px}
+.notice{background:#fff4e5;border-left:4px solid var(--amber);padding:12px 16px;margin:18px 0 25px;font-size:14px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:var(--shadow);margin-bottom:22px}
+.jumplinks{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}.jumplinks a{display:inline-block;text-decoration:none;font-weight:650;border:1px solid var(--line);border-radius:6px;padding:9px 14px;background:white}
+.btn{font:600 13px system-ui;color:var(--navy);background:white;border:1px solid var(--line);border-radius:6px;min-height:42px;padding:9px 12px;cursor:pointer;text-align:left}
+.btn:hover{background:var(--pale)}.btn[aria-pressed=true],.btn-primary{color:white;background:var(--navy);border-color:var(--navy)}.btn:disabled{opacity:.45;cursor:not-allowed}.viz-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.text-small{font-size:13px}.text-muted{color:var(--subtle)}
+#rural-readiness-cld-focus{max-width:940px;margin:16px auto 0}#rural-cld-focus-title{margin:7px 0 0}#rural-readiness-cld-focus .cld-direct{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.scenarios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.preset{border:1px solid var(--line);background:white;border-radius:8px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:var(--navy);min-height:74px}
+.preset strong{display:block;font-size:14px}.preset small{display:block;color:var(--subtle);font-size:12px;line-height:1.4;margin-top:4px}.preset[aria-pressed=true]{border-color:var(--teal);background:#e8f5f2;box-shadow:inset 0 0 0 1px var(--teal)}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:18px;align-items:start}.queue-results,.queue-controls{display:grid;gap:16px;min-width:0}.dashboard .panel{margin:0}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:var(--pale);padding:14px;border-radius:6px;min-height:100px}.metric span{font-size:13px;color:var(--subtle);font-weight:650;display:block}.metric strong{font-size:clamp(23px,3vw,30px);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--navy);display:block;margin-top:5px}.metric strong.good{color:var(--teal)}.metric strong.warn{color:var(--amber)}
+.control{padding:13px 0;border-top:1px solid var(--line)}.control:first-of-type{border:0}.control-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}label{font-size:14px;font-weight:650}output{font-weight:750;font-size:14px;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}input[type=range]{width:100%;accent-color:var(--teal);margin:11px 0 3px}.range-end{display:flex;justify-content:space-between;color:var(--subtle);font-size:11px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:10px 6px;text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}thead th{color:var(--subtle);font-size:12px}.chosen-row td{background:#e8f5f2;font-weight:700}
+.chart-row{display:grid;grid-template-columns:96px minmax(0,1fr) 60px;gap:8px;align-items:center;font-size:13px;margin:7px 0}.track{background:var(--pale);height:16px;border-radius:2px;overflow:hidden}.track div{height:100%;background:#7398b6}.track .current{background:var(--teal)}.chart-val{text-align:right;font-variant-numeric:tabular-nums}
+#queue-status{border-left:4px solid var(--teal);padding:9px 12px;background:#edf6f3;font-weight:600;margin:0}#queue-status.unstable{border-color:var(--amber);background:#fff4e5}.muted{font-size:14px;color:var(--subtle)}.formula{background:var(--pale);padding:10px 14px;border-radius:6px;font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.split .panel{margin-bottom:0}footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:var(--subtle);font-size:13px}
+@media(max-width:860px){.dashboard,.split{grid-template-columns:1fr}.scenarios{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){main{padding:22px 12px 40px}.panel{padding:15px}.metrics{gap:7px}.metric{padding:10px;min-height:88px}.preset{padding:9px}.chart-row{grid-template-columns:78px minmax(0,1fr) 49px;font-size:12px}header{padding:14px 12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><a class="brand" href="https://onehealthpolicy.org/">One Health Policy</a><nav class="nav" aria-label="One Health Policy"><a href="https://onehealthpolicy.org/health-economics-laboratory/">Health Economics Laboratory</a><a href="https://onehealthpolicy.org/research-ideas/rural-emergency-service-readiness/">Research framework</a></nav></header>
+<main>
+<p class="eyebrow">Rural healthcare delivery systems · Version 0.1</p><h1>Rural Emergency Service Readiness Laboratory</h1>
+<p class="lead">Emergency care produces both completed treatment and the capability to respond when emergencies occur. Explore how reserve capacity, staffing, transportation and organizational feedback shape readiness.</p>
+<div class="notice"><strong>Educational model, not a clinical or empirical forecast.</strong> The causal relationships are hypotheses, and the queue inputs are hypothetical. This release includes a qualitative CLD and a steady-state queuing model, not a calibrated regional stock-and-flow simulation.</div>
+<nav class="jumplinks" aria-label="Laboratory exercises"><a href="#cld">1. Explore causal loops</a><a href="#queue">2. Test reserve capacity</a><a href="#specification">Model assumptions</a><a href="https://onehealthpolicy.org/research-ideas/rural-emergency-service-readiness/">Specific aims and research foundation</a></nav>
+<section class="panel" id="cld" aria-labelledby="cld-heading"><h2 id="cld-heading">1. Causal loop walkthrough</h2><p>Start with the complete regional model. Select any of the eight named feedback loops to isolate its signed causal relationships and proposed leverage points. Ground and air services, local emergency departments, and obstetric stabilization are distinct capacities, while EMS clinical credentials affect which interventions are feasible.</p>
+<div id="rural-readiness-cld-focus">
+  <style>
+    #rural-readiness-cld-focus {display:flex; flex-direction:column; gap:calc(var(--font-size-base)*0.75); min-width:0}
+    #rural-readiness-cld-focus .cld-direct {display:flex;flex-direction:column;gap:calc(var(--font-size-base)*0.4)}
+    #rural-readiness-cld-focus .cld-direct-group {display:flex;gap:calc(var(--font-size-base)*0.3);flex-wrap:wrap;align-items:center}
+    #rural-readiness-cld-focus .cld-readout {display:flex;flex-direction:column;gap:calc(var(--font-size-base)*0.25)}
+    #rural-readiness-cld-focus .cld-title {display:flex;gap:calc(var(--font-size-base)*0.5);align-items:baseline;flex-wrap:wrap}
+    #rural-readiness-cld-focus .cld-full-map {display:block;width:100%;height:auto}
+    #rural-readiness-cld-focus .cld-mobile {display:none;max-width:440px;margin-inline:auto;width:100%}
+    #rural-readiness-cld-focus .cld-graph {min-width:0;width:100%;container-type:inline-size}
+    @container (max-width:690px) {
+      #rural-readiness-cld-focus .cld-desktop {display:none}
+      #rural-readiness-cld-focus .cld-mobile {display:block}
+    }
+    #rural-readiness-cld-focus .cld-full-map .node path {fill:var(--muted);stroke:var(--border);stroke-width:1.2}
+    #rural-readiness-cld-focus .cld-full-map .cld-outcome path {fill:color-mix(in srgb,var(--viz-series-1) 12%,var(--background));stroke:var(--viz-series-1)}
+    #rural-readiness-cld-focus .cld-mobile .cld-full-map .node text {font-size:12.5px}
+    #rural-readiness-cld-focus .cld-full-map .node text {fill:var(--foreground);font-family:inherit;font-weight:400}
+    #rural-readiness-cld-focus .cld-full-map .edge path {stroke:var(--muted-foreground);stroke-width:1}
+    #rural-readiness-cld-focus .cld-full-map .edge polygon {fill:var(--muted-foreground);stroke:var(--muted-foreground)}
+    #rural-readiness-cld-focus .cld-full-map .edge text {fill:var(--foreground);font-weight:500;paint-order:stroke;stroke:var(--background);stroke-width:3px;stroke-linejoin:round;font-family:inherit}
+    #rural-readiness-cld-focus .cld-loop-svg {width:100%;height:auto;display:block;overflow:visible}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-node {fill:var(--muted);stroke:var(--border);stroke-width:1.2}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-focus-node {fill:color-mix(in srgb,var(--viz-series-1) 13%,var(--background));stroke:var(--viz-series-1)}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-node-label {fill:var(--foreground);font-size:12px;font-weight:400}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-link {fill:none;stroke:var(--viz-series-1);stroke-width:1.8}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-conditional {stroke-dasharray:5 4}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-sign {fill:var(--foreground);font-size:13px;font-weight:500;paint-order:stroke;stroke:var(--background);stroke-width:3px;stroke-linejoin:round}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-loop-label {fill:var(--foreground);font-size:16px;font-weight:500}
+    #rural-readiness-cld-focus .cld-loop-svg .cld-loop-type {fill:var(--muted-foreground);font-size:12px}
+    #rural-readiness-cld-focus .cld-legend{gap:calc(var(--font-size-base)*0.9)}
+    #rural-readiness-cld-focus .cld-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+    #rural-readiness-cld-focus .cld-footer .cld-step{white-space:nowrap}
+    #rural-readiness-cld-focus [hidden]{display:none!important}
+  </style>
+  <nav class="cld-direct" aria-label="Choose a feedback loop">
+    <div class="cld-direct-group">
+      <button type="button" class="btn" data-loop-step="0" aria-pressed="true">Full model</button>
+    </div>
+    <div class="text-small text-muted">Reinforcing loops</div>
+    <div class="cld-direct-group">
+      <button type="button" class="btn" data-loop-step="1" aria-pressed="false">R1 · Workforce</button>
+      <button type="button" class="btn" data-loop-step="2" aria-pressed="false">R2 · Capacity erosion</button>
+      <button type="button" class="btn" data-loop-step="3" aria-pressed="false">R3 · Clinical skills</button>
+      <button type="button" class="btn" data-loop-step="4" aria-pressed="false">R4 · Financing</button>
+    </div>
+    <div class="text-small text-muted">Balancing loops</div>
+    <div class="cld-direct-group">
+      <button type="button" class="btn" data-loop-step="5" aria-pressed="false">B1 · Capacity expansion</button>
+      <button type="button" class="btn" data-loop-step="6" aria-pressed="false">B2 · Reserve cost</button>
+      <button type="button" class="btn" data-loop-step="7" aria-pressed="false">B3 · Skill mix</button>
+      <button type="button" class="btn" data-loop-step="8" aria-pressed="false">B4 · Regional pooling</button>
+    </div>
+  </nav>
+  <div class="cld-readout" aria-live="polite">
+    <div class="cld-title"><h3 id="rural-cld-focus-title">Full causal loop model</h3><span class="text-small text-muted" id="rural-cld-focus-type">Integrated regional system</span></div>
+    <div class="text-small" id="rural-cld-focus-detail">Workforce, ground and air ambulance availability, ED and obstetric capacity, clinical capability, regional mutual aid and financing.</div>
+  </div>
+  <div class="viz-row text-small cld-legend" aria-label="Connection legend">
+    <span><strong>+</strong> same direction</span><span><strong>−</strong> opposite direction</span><span><strong>+?</strong> conditional hypothesis</span><span><strong>||</strong> delay</span>
+  </div>
+  <div class="cld-graph" id="rural-cld-focus-graph">
+    <div id="rural-cld-focus-full">
+      <div class="cld-desktop">
+<svg class="cld-full-map" role="img" aria-label="Integrated causal loop diagram with signed relationships" width="100%"
+ viewBox="0.00 0.00 729.79 607.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(22.03 601.76)">
+
+<g class="edge">
+<title>w&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M122.16,-575.5C141.99,-575.5 164.09,-575.5 184.3,-575.5"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="184.45,-577.43 189.95,-575.5 184.45,-573.58 184.45,-577.43"/>
+<text text-anchor="middle" x="152.05" y="-579.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>w&#45;&gt;a</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M76.34,-554.63C90.45,-534.73 111.23,-503.53 125.2,-474.2 162.17,-396.57 151.76,-369.32 186.8,-290.8 200.76,-259.51 220.69,-225.57 234.63,-203.07"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="236.41,-203.86 237.68,-198.17 233.14,-201.82 236.41,-203.86"/>
+<text text-anchor="middle" x="154.22" y="-380.65" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>l&#45;&gt;w</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M61,-471.14C61,-492.49 61,-525.91 61,-549.15"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="59.08,-549.33 61,-554.83 62.93,-549.33 59.08,-549.33"/>
+<text text-anchor="middle" x="57" y="-516.7" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>s&#45;&gt;e</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" stroke-dasharray="5,2" d="M66.09,-266.9C68.14,-244.37 68.29,-208.19 66.54,-183.66"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="68.44,-183.33 66.08,-178 64.61,-183.64 68.44,-183.33"/>
+<text text-anchor="middle" x="60.25" y="-226.53" font-family="Arial" font-size="12.50" fill="#151515">+?</text>
+</g>
+
+<g class="edge">
+<title>s&#45;&gt;t</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M47.99,-266.62C29.63,-237.05 -1.89,-185.9 -3.2,-181.2 -5.06,-174.53 -7.14,-71.69 -0.9,-46.28"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="0.88,-47.01 1.19,-41.19 -2.68,-45.54 0.88,-47.01"/>
+<text text-anchor="middle" x="-8.5" y="-164.91" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>s&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M122.06,-285.08C173.67,-283.8 249.49,-283.73 315.2,-290.8 336.25,-293.06 358.93,-297.11 379.39,-301.38"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="379.05,-303.28 384.82,-302.53 379.84,-299.51 379.05,-303.28"/>
+<text text-anchor="middle" x="250.1" y="-276.2" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>e&#45;&gt;s</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M55.91,-178.1C53.86,-200.63 53.71,-236.81 55.46,-261.34"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="53.56,-261.67 55.92,-267 57.39,-261.36 53.56,-261.67"/>
+<text text-anchor="middle" x="50.25" y="-212.47" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>t&#45;&gt;s</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M-0.28,-35.09C-5.23,-36.76 -8.73,-38.34 -9.71,-39.66 -14.44,-46 -8.37,-174.43 -6.06,-182 -4.7,-186.45 25.01,-232.41 44.41,-262.16"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="42.81,-263.23 47.43,-266.78 46.04,-261.12 42.81,-263.23"/>
+<text text-anchor="middle" x="-12.27" y="-147.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>g&#45;&gt;l</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M219.63,-554.86C185.93,-532.69 132.48,-497.53 97.08,-474.24"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="98.07,-472.59 92.42,-471.17 95.96,-475.8 98.07,-472.59"/>
+<text text-anchor="middle" x="151.9" y="-516.93" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>g&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M266.63,-554.82C302.07,-507.93 388.45,-393.64 426.95,-342.71"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="428.52,-343.82 430.3,-338.28 425.45,-341.5 428.52,-343.82"/>
+<text text-anchor="middle" x="344.35" y="-450.69" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>g&#45;&gt;o</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M312.16,-575.5C333.39,-575.5 357.29,-575.5 378.96,-575.5"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="379.22,-577.43 384.72,-575.5 379.22,-573.58 379.22,-577.43"/>
+<text text-anchor="middle" x="344.59" y="-579.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>a&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M279.77,-198.16C315.16,-223.56 375.12,-266.61 412.53,-293.47"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="411.84,-295.34 417.43,-296.99 414.08,-292.21 411.84,-295.34"/>
+<text text-anchor="middle" x="344.5" y="-251.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>a&#45;&gt;o</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M263.37,-198.09C276.71,-220.58 298.31,-257.79 315.2,-290.8 363.15,-384.47 413.32,-499.15 434.98,-549.59"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="433.29,-550.55 437.23,-554.85 436.83,-549.03 433.29,-550.55"/>
+<text text-anchor="middle" x="351.77" y="-377.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>h&#45;&gt;c</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M251,-335.16C251,-358.92 251,-398 251,-423.99"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="249.08,-424.15 251,-429.65 252.93,-424.15 249.08,-424.15"/>
+<text text-anchor="middle" x="247" y="-386.49" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>h&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M312.16,-315.44C333.39,-315.77 357.29,-316.14 378.96,-316.47"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="379.19,-318.4 384.72,-316.56 379.25,-314.55 379.19,-318.4"/>
+<text text-anchor="middle" x="344.59" y="-320" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>h&#45;&gt;o</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M266.63,-335.42C302.16,-382.97 388.88,-499.05 427.23,-550.38"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="425.73,-551.59 430.57,-554.85 428.82,-549.29 425.73,-551.59"/>
+<text text-anchor="middle" x="344.41" y="-434.88" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>c&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M251,-471.14C251,-492.49 251,-525.91 251,-549.15"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="249.08,-549.33 251,-554.83 252.93,-549.33 249.08,-549.33"/>
+<text text-anchor="middle" x="247" y="-516.7" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>m&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M237.42,-41.11C221.64,-66.41 196.52,-111.23 186.8,-153.8 155.11,-292.63 147.11,-337.44 186.8,-474.2 195.04,-502.59 213.88,-530.64 229.04,-550.01"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="227.87,-551.63 232.8,-554.74 230.88,-549.23 227.87,-551.63"/>
+<text text-anchor="middle" x="157.28" y="-295.64" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>r&#45;&gt;d</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M446,-296.84C446,-272.13 446,-230.73 446,-203.77"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="447.93,-203.74 446,-198.24 444.08,-203.74 447.93,-203.74"/>
+<text text-anchor="middle" x="442" y="-251.6" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>r&#45;&gt;f</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" stroke-dasharray="5,2" d="M461.63,-338.18C497.07,-385.07 583.45,-499.36 621.95,-550.29"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="620.45,-551.5 625.3,-554.72 623.52,-549.18 620.45,-551.5"/>
+<text text-anchor="middle" x="535.85" y="-450.31" font-family="Arial" font-size="12.50" fill="#151515">+?</text>
+</g>
+
+<g class="edge">
+<title>r&#45;&gt;p</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" stroke-dasharray="5,2" d="M461.84,-296.61C477.64,-274.34 500.88,-237.38 510.2,-201.2 524.77,-144.66 489.25,-80.78 465.43,-46.16"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="466.74,-44.67 462.01,-41.26 463.58,-46.87 466.74,-44.67"/>
+<text text-anchor="middle" x="520.9" y="-170.14" font-family="Arial" font-size="12.50" fill="#151515">+?</text>
+</g>
+
+<g class="edge">
+<title>d&#45;&gt;m</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M420.51,-156.97C384.6,-128.06 319.24,-75.44 281.02,-44.67"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="281.99,-42.98 276.5,-41.03 279.58,-45.98 281.99,-42.98"/>
+<text text-anchor="middle" x="344.63" y="-103.1" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>d&#45;&gt;i</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M507.16,-177.5C528.39,-177.5 552.29,-177.5 573.96,-177.5"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="574.22,-179.43 579.72,-177.5 574.22,-175.58 574.22,-179.43"/>
+<text text-anchor="middle" x="539.59" y="-181.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>i&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M626.29,-198.01C603.06,-229.9 555.82,-292.72 510.2,-341.2 432.73,-423.54 330.68,-510.17 280.9,-551.21"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="279.56,-549.81 276.54,-554.79 282.01,-552.79 279.56,-549.81"/>
+<text text-anchor="middle" x="459.55" y="-392.6" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>i&#45;&gt;a</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M579.76,-164.06C557.92,-159.89 533.07,-155.86 510.2,-153.8 453.36,-148.69 438.64,-148.69 381.8,-153.8 360.81,-155.69 338.14,-159.24 317.67,-163.04"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="317.29,-161.15 312.24,-164.06 318,-164.94 317.29,-161.15"/>
+<text text-anchor="middle" x="442" y="-139.97" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>i&#45;&gt;h</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M582.61,-198.01C510.71,-223.27 389,-266.02 314.73,-292.11"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="314.02,-290.32 309.47,-293.96 315.29,-293.95 314.02,-290.32"/>
+<text text-anchor="middle" x="442.14" y="-235.95" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>f&#45;&gt;i</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M641,-554.94C641,-488.23 641,-277.85 641,-203.69"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="642.93,-203.68 641,-198.18 639.08,-203.68 642.93,-203.68"/>
+<text text-anchor="middle" x="637" y="-380.35" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>o&#45;&gt;f</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M507.16,-575.5C528.39,-575.5 552.29,-575.5 573.96,-575.5"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="574.22,-577.43 579.72,-575.5 574.22,-573.58 574.22,-577.43"/>
+<text text-anchor="middle" x="539.59" y="-579.5" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>p&#45;&gt;f</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M457.21,-41.31C470.88,-67.18 494.12,-112.93 510.2,-153.8 567.79,-300.19 617.11,-482.89 634.4,-549.59"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="632.54,-550.1 635.78,-554.94 636.27,-549.14 632.54,-550.1"/>
+<text text-anchor="middle" x="556.01" y="-297.87" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>w</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-596C110,-596 12,-596 12,-596 6,-596 0,-590 0,-584 0,-584 0,-567 0,-567 0,-561 6,-555 12,-555 12,-555 110,-555 110,-555 116,-555 122,-561 122,-567 122,-567 122,-584 122,-584 122,-590 116,-596 110,-596"/>
+<text text-anchor="middle" x="61" y="-578.82" font-family="Arial" font-size="12.10" fill="#151515">Qualified EMS</text>
+<text text-anchor="middle" x="61" y="-565.82" font-family="Arial" font-size="12.10" fill="#151515">workforce</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>l</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-471C110,-471 12,-471 12,-471 6,-471 0,-465 0,-459 0,-459 0,-442 0,-442 0,-436 6,-430 12,-430 12,-430 110,-430 110,-430 116,-430 122,-436 122,-442 122,-442 122,-459 122,-459 122,-465 116,-471 110,-471"/>
+<text text-anchor="middle" x="61" y="-453.82" font-family="Arial" font-size="12.10" fill="#151515">Workload and</text>
+<text text-anchor="middle" x="61" y="-440.82" font-family="Arial" font-size="12.10" fill="#151515">attrition</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>s</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-308C110,-308 12,-308 12,-308 6,-308 0,-302 0,-296 0,-296 0,-279 0,-279 0,-273 6,-267 12,-267 12,-267 110,-267 110,-267 116,-267 122,-273 122,-279 122,-279 122,-296 122,-296 122,-302 116,-308 110,-308"/>
+<text text-anchor="middle" x="61" y="-290.82" font-family="Arial" font-size="12.10" fill="#151515">Credentialed ALS</text>
+<text text-anchor="middle" x="61" y="-277.82" font-family="Arial" font-size="12.10" fill="#151515">capability</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>e</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-178C110,-178 12,-178 12,-178 6,-178 0,-172 0,-166 0,-166 0,-149 0,-149 0,-143 6,-137 12,-137 12,-137 110,-137 110,-137 116,-137 122,-143 122,-149 122,-149 122,-166 122,-166 122,-172 116,-178 110,-178"/>
+<text text-anchor="middle" x="61" y="-160.82" font-family="Arial" font-size="12.10" fill="#151515">Relevant clinical</text>
+<text text-anchor="middle" x="61" y="-147.82" font-family="Arial" font-size="12.10" fill="#151515">experience</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>t</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-41C110,-41 12,-41 12,-41 6,-41 0,-35 0,-29 0,-29 0,-12 0,-12 0,-6 6,0 12,0 12,0 110,0 110,0 116,0 122,-6 122,-12 122,-12 122,-29 122,-29 122,-35 116,-41 110,-41"/>
+<text text-anchor="middle" x="61" y="-23.82" font-family="Arial" font-size="12.10" fill="#151515">Clinical training</text>
+<text text-anchor="middle" x="61" y="-10.82" font-family="Arial" font-size="12.10" fill="#151515">investment</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>g</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M300,-596C300,-596 202,-596 202,-596 196,-596 190,-590 190,-584 190,-584 190,-567 190,-567 190,-561 196,-555 202,-555 202,-555 300,-555 300,-555 306,-555 312,-561 312,-567 312,-567 312,-584 312,-584 312,-590 306,-596 300,-596"/>
+<text text-anchor="middle" x="251" y="-578.82" font-family="Arial" font-size="12.10" fill="#151515">Ground ambulance</text>
+<text text-anchor="middle" x="251" y="-565.82" font-family="Arial" font-size="12.10" fill="#151515">availability</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>a</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M300,-198C300,-198 202,-198 202,-198 196,-198 190,-192 190,-186 190,-186 190,-169 190,-169 190,-163 196,-157 202,-157 202,-157 300,-157 300,-157 306,-157 312,-163 312,-169 312,-169 312,-186 312,-186 312,-192 306,-198 300,-198"/>
+<text text-anchor="middle" x="251" y="-180.82" font-family="Arial" font-size="12.10" fill="#151515">Air ambulance</text>
+<text text-anchor="middle" x="251" y="-167.82" font-family="Arial" font-size="12.10" fill="#151515">availability</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>h</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M300,-335C300,-335 202,-335 202,-335 196,-335 190,-329 190,-323 190,-323 190,-306 190,-306 190,-300 196,-294 202,-294 202,-294 300,-294 300,-294 306,-294 312,-300 312,-306 312,-306 312,-323 312,-323 312,-329 306,-335 300,-335"/>
+<text text-anchor="middle" x="251" y="-317.82" font-family="Arial" font-size="12.10" fill="#151515">Local ED / obstetric</text>
+<text text-anchor="middle" x="251" y="-304.82" font-family="Arial" font-size="12.10" fill="#151515">capacity</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>c</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M300,-471C300,-471 202,-471 202,-471 196,-471 190,-465 190,-459 190,-459 190,-442 190,-442 190,-436 196,-430 202,-430 202,-430 300,-430 300,-430 306,-430 312,-436 312,-442 312,-442 312,-459 312,-459 312,-465 306,-471 300,-471"/>
+<text text-anchor="middle" x="251" y="-453.82" font-family="Arial" font-size="12.10" fill="#151515">Ground service&#45;</text>
+<text text-anchor="middle" x="251" y="-440.82" font-family="Arial" font-size="12.10" fill="#151515">cycle duration</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>m</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M300,-41C300,-41 202,-41 202,-41 196,-41 190,-35 190,-29 190,-29 190,-12 190,-12 190,-6 196,0 202,0 202,0 300,0 300,0 306,0 312,-6 312,-12 312,-12 312,-29 312,-29 312,-35 306,-41 300,-41"/>
+<text text-anchor="middle" x="251" y="-23.82" font-family="Arial" font-size="12.10" fill="#151515">Regional mutual</text>
+<text text-anchor="middle" x="251" y="-10.82" font-family="Arial" font-size="12.10" fill="#151515">aid deployment</text>
+</g>
+
+<g class="node cld&#45;outcome">
+<title>r</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M495,-338C495,-338 397,-338 397,-338 391,-338 385,-332 385,-326 385,-326 385,-309 385,-309 385,-303 391,-297 397,-297 397,-297 495,-297 495,-297 501,-297 507,-303 507,-309 507,-309 507,-326 507,-326 507,-332 501,-338 495,-338"/>
+<text text-anchor="middle" x="446" y="-320.82" font-family="Arial" font-size="12.10" fill="#151515">Capability&#45;adjusted</text>
+<text text-anchor="middle" x="446" y="-307.82" font-family="Arial" font-size="12.10" fill="#151515">readiness</text>
+</g>
+
+<g class="node cld&#45;outcome">
+<title>d</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M495,-198C495,-198 397,-198 397,-198 391,-198 385,-192 385,-186 385,-186 385,-169 385,-169 385,-163 391,-157 397,-157 397,-157 495,-157 495,-157 501,-157 507,-163 507,-169 507,-169 507,-186 507,-186 507,-192 501,-198 495,-198"/>
+<text text-anchor="middle" x="446" y="-180.82" font-family="Arial" font-size="12.10" fill="#151515">Readiness</text>
+<text text-anchor="middle" x="446" y="-167.82" font-family="Arial" font-size="12.10" fill="#151515">shortfall</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>i</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M690,-198C690,-198 592,-198 592,-198 586,-198 580,-192 580,-186 580,-186 580,-169 580,-169 580,-163 586,-157 592,-157 592,-157 690,-157 690,-157 696,-157 702,-163 702,-169 702,-169 702,-186 702,-186 702,-192 696,-198 690,-198"/>
+<text text-anchor="middle" x="641" y="-180.82" font-family="Arial" font-size="12.10" fill="#151515">Capacity</text>
+<text text-anchor="middle" x="641" y="-167.82" font-family="Arial" font-size="12.10" fill="#151515">investment</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>f</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M690,-596C690,-596 592,-596 592,-596 586,-596 580,-590 580,-584 580,-584 580,-567 580,-567 580,-561 586,-555 592,-555 592,-555 690,-555 690,-555 696,-555 702,-561 702,-567 702,-567 702,-584 702,-584 702,-590 696,-596 690,-596"/>
+<text text-anchor="middle" x="641" y="-578.82" font-family="Arial" font-size="12.10" fill="#151515">Financial</text>
+<text text-anchor="middle" x="641" y="-565.82" font-family="Arial" font-size="12.10" fill="#151515">headroom</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>o</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M495,-596C495,-596 397,-596 397,-596 391,-596 385,-590 385,-584 385,-584 385,-567 385,-567 385,-561 391,-555 397,-555 397,-555 495,-555 495,-555 501,-555 507,-561 507,-567 507,-567 507,-584 507,-584 507,-590 501,-596 495,-596"/>
+<text text-anchor="middle" x="446" y="-578.82" font-family="Arial" font-size="12.10" fill="#151515">Reserve capacity</text>
+<text text-anchor="middle" x="446" y="-565.82" font-family="Arial" font-size="12.10" fill="#151515">cost</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>p</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M495,-41C495,-41 397,-41 397,-41 391,-41 385,-35 385,-29 385,-29 385,-12 385,-12 385,-6 391,0 397,0 397,0 495,0 495,0 501,0 507,-6 507,-12 507,-12 507,-29 507,-29 507,-35 501,-41 495,-41"/>
+<text text-anchor="middle" x="446" y="-23.82" font-family="Arial" font-size="12.10" fill="#151515">Readiness&#45;based</text>
+<text text-anchor="middle" x="446" y="-10.82" font-family="Arial" font-size="12.10" fill="#151515">payment</text>
+</g>
+</g>
+</svg>
+      </div>
+      <div class="cld-mobile">
+<svg class="cld-full-map" role="img" aria-label="Integrated causal loop diagram with signed relationships" width="100%"
+ viewBox="0.00 0.00 338.89 1132.52" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" transform="scale(1 1) rotate(0) translate(5.76 1126.76)">
+
+<g class="edge">
+<title>w&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M92.97,-1079.87C125.55,-1058.86 176,-1026.31 210.21,-1004.24"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="211.55,-1005.66 215.13,-1001.06 209.47,-1002.42 211.55,-1005.66"/>
+<text text-anchor="middle" x="149.92" y="-1044.55" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>w&#45;&gt;a</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M80.1,-1079.84C95.65,-1061.53 116.41,-1033.24 125.2,-1004.2 187.02,-800.02 125.2,-737.53 125.2,-524.2 125.2,-503.13 131.3,-496.96 125.2,-476.8 117.09,-450.03 98.82,-423.9 83.83,-405.63"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="85.11,-404.15 80.1,-401.16 82.15,-406.61 85.11,-404.15"/>
+<text text-anchor="middle" x="139.72" y="-735.57" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>l&#45;&gt;w</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M61,-1001.13C61,-1021.31 61,-1052.12 61,-1074.08"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="59.08,-1074.24 61,-1079.74 62.93,-1074.24 59.08,-1074.24"/>
+<text text-anchor="middle" x="57" y="-1044.59" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>s&#45;&gt;e</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" stroke-dasharray="5,2" d="M66.24,-719.87C68.08,-699.69 68.24,-668.88 66.71,-646.92"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="68.61,-646.59 66.25,-641.26 64.77,-646.9 68.61,-646.59"/>
+<text text-anchor="middle" x="60.25" y="-670.41" font-family="Arial" font-size="12.50" fill="#151515">+?</text>
+</g>
+
+<g class="edge">
+<title>s&#45;&gt;t</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M122.01,-729.28C129.08,-727.46 134.27,-725.65 135.6,-724.04 154.26,-701.52 149.27,-620.05 139.56,-592.45 134.2,-577.24 106.97,-547.16 86.07,-525.56"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="87.2,-523.95 81.98,-521.36 84.44,-526.64 87.2,-523.95"/>
+<text text-anchor="middle" x="141.36" y="-623.28" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>s&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M92.97,-719.87C125.55,-698.86 176,-666.31 210.21,-644.24"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="211.55,-645.66 215.13,-641.06 209.47,-642.42 211.55,-645.66"/>
+<text text-anchor="middle" x="149.92" y="-684.55" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>e&#45;&gt;s</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M55.76,-641.13C53.92,-661.31 53.76,-692.12 55.29,-714.08"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="53.39,-714.41 55.75,-719.74 57.23,-714.1 53.39,-714.41"/>
+<text text-anchor="middle" x="50.25" y="-684.59" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>t&#45;&gt;s</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M76.85,-521.15C94.22,-544.26 120.31,-580.66 125.2,-596.8 132.47,-620.83 139.56,-686.57 123.99,-714.96"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="122.21,-714.15 120.81,-719.81 125.43,-716.26 122.21,-714.15"/>
+<text text-anchor="middle" x="133.27" y="-619.06" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>g&#45;&gt;l</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M185.84,-980.5C167.32,-980.5 146.88,-980.5 128,-980.5"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="127.7,-978.58 122.2,-980.5 127.7,-982.43 127.7,-978.58"/>
+<text text-anchor="middle" x="149.85" y="-984.5" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>g&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M266.1,-959.84C281.65,-941.53 302.41,-913.24 311.2,-884.2 332.76,-812.99 332.76,-788.01 311.2,-716.8 303.09,-690.03 284.82,-663.9 269.83,-645.63"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="271.11,-644.15 266.1,-641.16 268.15,-646.61 271.11,-644.15"/>
+<text text-anchor="middle" x="323.37" y="-804.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>g&#45;&gt;o</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M228.98,-959.95C213.9,-941.47 193.23,-912.91 182.8,-884.2 102.3,-662.57 205.7,-578.43 125.2,-356.8 115.59,-330.34 97.26,-303.99 82.64,-285.56"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="83.96,-284.13 79.02,-281.05 80.96,-286.54 83.96,-284.13"/>
+<text text-anchor="middle" x="150" y="-624.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>a&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M77.18,-401.38C111.34,-445.46 190.71,-547.87 227.56,-595.41"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="226.1,-596.67 230.99,-599.84 229.14,-594.31 226.1,-596.67"/>
+<text text-anchor="middle" x="150.06" y="-504.57" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>a&#45;&gt;o</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M61,-359.87C61,-339.69 61,-308.88 61,-286.92"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="62.93,-286.76 61,-281.26 59.08,-286.76 62.93,-286.76"/>
+<text text-anchor="middle" x="57" y="-324.41" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>h&#45;&gt;c</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M247,-761.13C247,-781.31 247,-812.12 247,-834.08"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="245.08,-834.24 247,-839.74 248.93,-834.24 245.08,-834.24"/>
+<text text-anchor="middle" x="243" y="-804.59" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>h&#45;&gt;r</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M247,-719.87C247,-699.69 247,-668.88 247,-646.92"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="248.93,-646.76 247,-641.26 245.08,-646.76 248.93,-646.76"/>
+<text text-anchor="middle" x="243" y="-684.41" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>h&#45;&gt;o</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M229.61,-719.7C214.93,-701.07 194.49,-672.41 182.8,-644.2 132.92,-523.85 175.08,-477.15 125.2,-356.8 114.42,-330.79 96.21,-304.4 81.93,-285.84"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="83.29,-284.45 78.39,-281.3 80.25,-286.82 83.29,-284.45"/>
+<text text-anchor="middle" x="150" y="-490.5" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>c&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M247,-881.13C247,-901.31 247,-932.12 247,-954.08"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="245.08,-954.24 247,-959.74 248.93,-954.24 245.08,-954.24"/>
+<text text-anchor="middle" x="243" y="-924.59" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>m&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M227.9,-401.16C212.35,-419.47 191.59,-447.76 182.8,-476.8 176.7,-496.96 182.8,-503.13 182.8,-524.2 182.8,-684.2 136.43,-731.07 182.8,-884.2 190.91,-910.97 209.18,-937.1 224.17,-955.37"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="222.89,-956.85 227.9,-959.84 225.85,-954.39 222.89,-956.85"/>
+<text text-anchor="middle" x="165.95" y="-676.37" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>r&#45;&gt;d</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M247,-599.87C247,-579.69 247,-548.88 247,-526.92"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="248.93,-526.76 247,-521.26 245.08,-526.76 248.93,-526.76"/>
+<text text-anchor="middle" x="243" y="-564.41" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>r&#45;&gt;f</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" stroke-dasharray="5,2" d="M229.61,-599.7C214.93,-581.07 194.49,-552.41 182.8,-524.2 132.92,-403.85 175.08,-357.15 125.2,-236.8 114.42,-210.79 96.21,-184.4 81.93,-165.84"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="83.29,-164.45 78.39,-161.3 80.25,-166.82 83.29,-164.45"/>
+<text text-anchor="middle" x="146.5" y="-384.5" font-family="Arial" font-size="12.50" fill="#151515">+?</text>
+</g>
+
+<g class="edge">
+<title>r&#45;&gt;p</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" stroke-dasharray="5,2" d="M266.1,-599.84C281.65,-581.53 302.41,-553.24 311.2,-524.2 332.76,-452.99 332.76,-428.01 311.2,-356.8 303.09,-330.03 284.82,-303.9 269.83,-285.63"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="271.11,-284.15 266.1,-281.16 268.15,-286.61 271.11,-284.15"/>
+<text text-anchor="middle" x="319.87" y="-444.5" font-family="Arial" font-size="12.50" fill="#151515">+?</text>
+</g>
+
+<g class="edge">
+<title>d&#45;&gt;m</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M247,-479.87C247,-459.69 247,-428.88 247,-406.92"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="248.93,-406.76 247,-401.26 245.08,-406.76 248.93,-406.76"/>
+<text text-anchor="middle" x="243" y="-444.41" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>d&#45;&gt;i</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M266.1,-479.84C281.65,-461.53 302.41,-433.24 311.2,-404.2 350.89,-273.11 287.41,-108.92 259.31,-46.34"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="261.05,-45.52 257.03,-41.31 257.54,-47.11 261.05,-45.52"/>
+<text text-anchor="middle" x="316.1" y="-257.48" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>i&#45;&gt;g</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M238.65,-41.23C223.84,-79.24 193.53,-162.95 182.8,-236.8 144.46,-500.7 182.8,-570.13 182.8,-836.8 182.8,-857.87 176.7,-864.04 182.8,-884.2 190.91,-910.97 209.18,-937.1 224.17,-955.37"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="222.89,-956.85 227.9,-959.84 225.85,-954.39 222.89,-956.85"/>
+<text text-anchor="middle" x="162.84" y="-507.31" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>i&#45;&gt;a</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M238.73,-41.21C220.4,-86.42 174.1,-196.85 125.2,-284.2 111.27,-309.09 93.04,-335.99 79.57,-355.02"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="77.88,-354.08 76.26,-359.68 81.01,-356.31 77.88,-354.08"/>
+<text text-anchor="middle" x="162.34" y="-208.8" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>i&#45;&gt;h</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M238.65,-41.23C223.84,-79.24 193.53,-162.95 182.8,-236.8 156.77,-415.99 130.33,-470.9 182.8,-644.2 190.91,-670.97 209.18,-697.1 224.17,-715.37"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="222.89,-716.85 227.9,-719.84 225.85,-714.39 222.89,-716.85"/>
+<text text-anchor="middle" x="157.64" y="-359.51" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>f&#45;&gt;i</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M92.97,-119.87C125.55,-98.86 176,-66.31 210.21,-44.24"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="211.55,-45.66 215.13,-41.06 209.47,-42.42 211.55,-45.66"/>
+<text text-anchor="middle" x="149.92" y="-84.55" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="edge">
+<title>o&#45;&gt;f</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M61,-239.87C61,-219.69 61,-188.88 61,-166.92"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="62.93,-166.76 61,-161.26 59.08,-166.76 62.93,-166.76"/>
+<text text-anchor="middle" x="57" y="-204.41" font-family="Arial" font-size="12.50" fill="#151515">−</text>
+</g>
+
+<g class="edge">
+<title>p&#45;&gt;f</title>
+<path fill="none" stroke="#64748b" stroke-width="0.8" d="M215.03,-239.87C182.45,-218.86 132,-186.31 97.79,-164.24"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="0.8" points="98.53,-162.42 92.87,-161.06 96.45,-165.66 98.53,-162.42"/>
+<text text-anchor="middle" x="150.08" y="-204.55" font-family="Arial" font-size="12.50" fill="#151515">+</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>w</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-1121C110,-1121 12,-1121 12,-1121 6,-1121 0,-1115 0,-1109 0,-1109 0,-1092 0,-1092 0,-1086 6,-1080 12,-1080 12,-1080 110,-1080 110,-1080 116,-1080 122,-1086 122,-1092 122,-1092 122,-1109 122,-1109 122,-1115 116,-1121 110,-1121"/>
+<text text-anchor="middle" x="61" y="-1103.82" font-family="Arial" font-size="12.10" fill="#151515">Qualified EMS</text>
+<text text-anchor="middle" x="61" y="-1090.82" font-family="Arial" font-size="12.10" fill="#151515">workforce</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>l</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-1001C110,-1001 12,-1001 12,-1001 6,-1001 0,-995 0,-989 0,-989 0,-972 0,-972 0,-966 6,-960 12,-960 12,-960 110,-960 110,-960 116,-960 122,-966 122,-972 122,-972 122,-989 122,-989 122,-995 116,-1001 110,-1001"/>
+<text text-anchor="middle" x="61" y="-983.82" font-family="Arial" font-size="12.10" fill="#151515">Workload and</text>
+<text text-anchor="middle" x="61" y="-970.82" font-family="Arial" font-size="12.10" fill="#151515">attrition</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>s</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-761C110,-761 12,-761 12,-761 6,-761 0,-755 0,-749 0,-749 0,-732 0,-732 0,-726 6,-720 12,-720 12,-720 110,-720 110,-720 116,-720 122,-726 122,-732 122,-732 122,-749 122,-749 122,-755 116,-761 110,-761"/>
+<text text-anchor="middle" x="61" y="-743.82" font-family="Arial" font-size="12.10" fill="#151515">Credentialed ALS</text>
+<text text-anchor="middle" x="61" y="-730.82" font-family="Arial" font-size="12.10" fill="#151515">capability</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>e</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-641C110,-641 12,-641 12,-641 6,-641 0,-635 0,-629 0,-629 0,-612 0,-612 0,-606 6,-600 12,-600 12,-600 110,-600 110,-600 116,-600 122,-606 122,-612 122,-612 122,-629 122,-629 122,-635 116,-641 110,-641"/>
+<text text-anchor="middle" x="61" y="-623.82" font-family="Arial" font-size="12.10" fill="#151515">Relevant clinical</text>
+<text text-anchor="middle" x="61" y="-610.82" font-family="Arial" font-size="12.10" fill="#151515">experience</text>
+</g>
+
+<g class="node cld&#45;workforce">
+<title>t</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-521C110,-521 12,-521 12,-521 6,-521 0,-515 0,-509 0,-509 0,-492 0,-492 0,-486 6,-480 12,-480 12,-480 110,-480 110,-480 116,-480 122,-486 122,-492 122,-492 122,-509 122,-509 122,-515 116,-521 110,-521"/>
+<text text-anchor="middle" x="61" y="-503.82" font-family="Arial" font-size="12.10" fill="#151515">Clinical training</text>
+<text text-anchor="middle" x="61" y="-490.82" font-family="Arial" font-size="12.10" fill="#151515">investment</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>g</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-1001C296,-1001 198,-1001 198,-1001 192,-1001 186,-995 186,-989 186,-989 186,-972 186,-972 186,-966 192,-960 198,-960 198,-960 296,-960 296,-960 302,-960 308,-966 308,-972 308,-972 308,-989 308,-989 308,-995 302,-1001 296,-1001"/>
+<text text-anchor="middle" x="247" y="-983.82" font-family="Arial" font-size="12.10" fill="#151515">Ground ambulance</text>
+<text text-anchor="middle" x="247" y="-970.82" font-family="Arial" font-size="12.10" fill="#151515">availability</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>a</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-401C110,-401 12,-401 12,-401 6,-401 0,-395 0,-389 0,-389 0,-372 0,-372 0,-366 6,-360 12,-360 12,-360 110,-360 110,-360 116,-360 122,-366 122,-372 122,-372 122,-389 122,-389 122,-395 116,-401 110,-401"/>
+<text text-anchor="middle" x="61" y="-383.82" font-family="Arial" font-size="12.10" fill="#151515">Air ambulance</text>
+<text text-anchor="middle" x="61" y="-370.82" font-family="Arial" font-size="12.10" fill="#151515">availability</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>h</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-761C296,-761 198,-761 198,-761 192,-761 186,-755 186,-749 186,-749 186,-732 186,-732 186,-726 192,-720 198,-720 198,-720 296,-720 296,-720 302,-720 308,-726 308,-732 308,-732 308,-749 308,-749 308,-755 302,-761 296,-761"/>
+<text text-anchor="middle" x="247" y="-743.82" font-family="Arial" font-size="12.10" fill="#151515">Local ED / obstetric</text>
+<text text-anchor="middle" x="247" y="-730.82" font-family="Arial" font-size="12.10" fill="#151515">capacity</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>c</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-881C296,-881 198,-881 198,-881 192,-881 186,-875 186,-869 186,-869 186,-852 186,-852 186,-846 192,-840 198,-840 198,-840 296,-840 296,-840 302,-840 308,-846 308,-852 308,-852 308,-869 308,-869 308,-875 302,-881 296,-881"/>
+<text text-anchor="middle" x="247" y="-863.82" font-family="Arial" font-size="12.10" fill="#151515">Ground service&#45;</text>
+<text text-anchor="middle" x="247" y="-850.82" font-family="Arial" font-size="12.10" fill="#151515">cycle duration</text>
+</g>
+
+<g class="node cld&#45;capacity">
+<title>m</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-401C296,-401 198,-401 198,-401 192,-401 186,-395 186,-389 186,-389 186,-372 186,-372 186,-366 192,-360 198,-360 198,-360 296,-360 296,-360 302,-360 308,-366 308,-372 308,-372 308,-389 308,-389 308,-395 302,-401 296,-401"/>
+<text text-anchor="middle" x="247" y="-383.82" font-family="Arial" font-size="12.10" fill="#151515">Regional mutual</text>
+<text text-anchor="middle" x="247" y="-370.82" font-family="Arial" font-size="12.10" fill="#151515">aid deployment</text>
+</g>
+
+<g class="node cld&#45;outcome">
+<title>r</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-641C296,-641 198,-641 198,-641 192,-641 186,-635 186,-629 186,-629 186,-612 186,-612 186,-606 192,-600 198,-600 198,-600 296,-600 296,-600 302,-600 308,-606 308,-612 308,-612 308,-629 308,-629 308,-635 302,-641 296,-641"/>
+<text text-anchor="middle" x="247" y="-623.82" font-family="Arial" font-size="12.10" fill="#151515">Capability&#45;adjusted</text>
+<text text-anchor="middle" x="247" y="-610.82" font-family="Arial" font-size="12.10" fill="#151515">readiness</text>
+</g>
+
+<g class="node cld&#45;outcome">
+<title>d</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-521C296,-521 198,-521 198,-521 192,-521 186,-515 186,-509 186,-509 186,-492 186,-492 186,-486 192,-480 198,-480 198,-480 296,-480 296,-480 302,-480 308,-486 308,-492 308,-492 308,-509 308,-509 308,-515 302,-521 296,-521"/>
+<text text-anchor="middle" x="247" y="-503.82" font-family="Arial" font-size="12.10" fill="#151515">Readiness</text>
+<text text-anchor="middle" x="247" y="-490.82" font-family="Arial" font-size="12.10" fill="#151515">shortfall</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>i</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-41C296,-41 198,-41 198,-41 192,-41 186,-35 186,-29 186,-29 186,-12 186,-12 186,-6 192,0 198,0 198,0 296,0 296,0 302,0 308,-6 308,-12 308,-12 308,-29 308,-29 308,-35 302,-41 296,-41"/>
+<text text-anchor="middle" x="247" y="-23.82" font-family="Arial" font-size="12.10" fill="#151515">Capacity</text>
+<text text-anchor="middle" x="247" y="-10.82" font-family="Arial" font-size="12.10" fill="#151515">investment</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>f</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-161C110,-161 12,-161 12,-161 6,-161 0,-155 0,-149 0,-149 0,-132 0,-132 0,-126 6,-120 12,-120 12,-120 110,-120 110,-120 116,-120 122,-126 122,-132 122,-132 122,-149 122,-149 122,-155 116,-161 110,-161"/>
+<text text-anchor="middle" x="61" y="-143.82" font-family="Arial" font-size="12.10" fill="#151515">Financial</text>
+<text text-anchor="middle" x="61" y="-130.82" font-family="Arial" font-size="12.10" fill="#151515">headroom</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>o</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M110,-281C110,-281 12,-281 12,-281 6,-281 0,-275 0,-269 0,-269 0,-252 0,-252 0,-246 6,-240 12,-240 12,-240 110,-240 110,-240 116,-240 122,-246 122,-252 122,-252 122,-269 122,-269 122,-275 116,-281 110,-281"/>
+<text text-anchor="middle" x="61" y="-263.82" font-family="Arial" font-size="12.10" fill="#151515">Reserve capacity</text>
+<text text-anchor="middle" x="61" y="-250.82" font-family="Arial" font-size="12.10" fill="#151515">cost</text>
+</g>
+
+<g class="node cld&#45;finance">
+<title>p</title>
+<path fill="#eef1f5" stroke="#94a3b8" stroke-width="0.8" d="M296,-281C296,-281 198,-281 198,-281 192,-281 186,-275 186,-269 186,-269 186,-252 186,-252 186,-246 192,-240 198,-240 198,-240 296,-240 296,-240 302,-240 308,-246 308,-252 308,-252 308,-269 308,-269 308,-275 302,-281 296,-281"/>
+<text text-anchor="middle" x="247" y="-263.82" font-family="Arial" font-size="12.10" fill="#151515">Readiness&#45;based</text>
+<text text-anchor="middle" x="247" y="-250.82" font-family="Arial" font-size="12.10" fill="#151515">payment</text>
+</g>
+</g>
+</svg>
+      </div>
+      <div class="text-small text-muted">Boundary conditions: emergency demand and acuity, geography, weather, state-specific scope and credentialing, hospital handoff times, staffing and payment rules.</div>
+    </div>
+    <div id="rural-cld-focus-loop" hidden></div>
+  </div>
+  <div class="cld-footer">
+    <button type="button" class="btn" id="rural-cld-focus-prev" disabled>Previous</button>
+    <span id="rural-cld-focus-step" class="cld-step text-small text-muted" aria-live="polite">1 of 9 · Full model</span>
+    <button type="button" class="btn btn-primary" id="rural-cld-focus-next">Next: R1</button>
+  </div>
+  <script>
+    (() => {
+      const root=document.getElementById('rural-readiness-cld-focus');
+      const full=root.querySelector('#rural-cld-focus-full'), loop=root.querySelector('#rural-cld-focus-loop'),
+        graph=root.querySelector('#rural-cld-focus-graph'), previous=root.querySelector('#rural-cld-focus-prev'),
+        next=root.querySelector('#rural-cld-focus-next'), count=root.querySelector('#rural-cld-focus-step'),
+        heading=root.querySelector('#rural-cld-focus-title'), type=root.querySelector('#rural-cld-focus-type'), detail=root.querySelector('#rural-cld-focus-detail');
+      const selectors=Array.from(root.querySelectorAll('[data-loop-step]'));
+      const nodes={
+        w:['Qualified EMS','workforce'], l:['Workload and','attrition'], s:['Credentialed ALS','capability'], e:['Relevant clinical','experience'],
+        t:['Clinical training','investment'], g:['Ground ambulance','availability'], a:['Air ambulance','availability'],
+        h:['Local ED / obstetric','capacity'], c:['Ground service-','cycle duration'], m:['Regional mutual','aid deployment'],
+        r:['Capability-adjusted','readiness'], d:['Readiness','shortfall'], i:['Capacity','investment'],
+        f:['Financial','headroom'], o:['Reserve capacity','cost'], p:['Readiness-based','payment']
+      };
+      const steps=[
+        {id:'Full model', title:'Full causal loop model', type:'Integrated regional system', detail:'Workforce, ground and air ambulance availability, ED and obstetric capacity, clinical capability, regional mutual aid and financing.'},
+        {id:'R1', title:'Workforce deterioration', type:'Reinforcing', seq:['w','g','l'], signs:['+','−','−'], delay:[2], detail:'Leverage: compensation, recruitment, workload redistribution and retention. Workforce attrition takes time.'},
+        {id:'R2', title:'Local capacity erosion', type:'Reinforcing', seq:['h','c','g','r','f','i'], signs:['−','−','+','+?','+','+'], delay:[5], detail:'Leverage: local ED/obstetric capacity, handoff efficiency and transfers. Readiness-to-finance is a conditional hypothesis.'},
+        {id:'R3', title:'Clinical human capital', type:'Reinforcing', seq:['s','e'], signs:['+?','+'], delay:[1], detail:'Leverage: supervised clinical exposure and competency maintenance. Experience builds skills only under appropriate conditions.'},
+        {id:'R4', title:'Readiness financing', type:'Reinforcing', seq:['r','p','f','i','g'], signs:['+?','+','+','+','+'], delay:[3], detail:'Leverage: prospective availability funding tied to demonstrated readiness; the incentive link exists only if the payment rule is adopted.'},
+        {id:'B1', title:'Capacity expansion', type:'Balancing', branch:'readiness', detail:'Leverage: staffed ground capacity, available aircraft and local ED/obstetric stabilization. Capacity responds to a readiness shortfall with delay.'},
+        {id:'B2', title:'Cost of reserve capacity', type:'Balancing', branch:'cost', detail:'Leverage: financing, resource sharing and efficient skill mix. Additional reserve capacity consumes financial headroom.'},
+        {id:'B3', title:'Clinical skill-mix adjustment', type:'Balancing', seq:['s','t'], signs:['−','+'], delay:[1], detail:'Leverage: subsidized EMT/AEMT-to-paramedic training. Training responds to a fixed capability target and qualifies staff only after a delay.'},
+        {id:'B4', title:'Regional resource pooling', type:'Balancing', seq:['r','d','m','g'], signs:['−','+','+','+'], detail:'Leverage: shared dispatch and mutual aid agreements. Additional response capacity depends on actual donor availability.'}
+      ];
+      const NS='http://www.w3.org/2000/svg';
+      let step=0;
+      function element(tag,attrs={},txt){
+        const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs)) x.setAttribute(k,v);
+        if(txt!==undefined)x.textContent=txt;return x;
+      }
+      function makeSvg(W,H,label){
+        const svg=element('svg',{class:'cld-loop-svg',viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img','aria-label':label});
+        const defs=element('defs'), mark=element('marker',{id:'rural-cld-focus-arrow',markerWidth:8,markerHeight:8,refX:7.5,refY:4,orient:'auto',markerUnits:'userSpaceOnUse'});
+        mark.append(element('path',{d:'M0 0 L8 4 L0 8 Z',fill:'var(--viz-series-1)'}));defs.append(mark);svg.append(defs);
+        return svg;
+      }
+      function point(x,y,w,h){return {x,y,w,h};}
+      function box(svg,p,id,focus=false,custom=null){
+        svg.append(element('rect',{x:p.x-p.w/2,y:p.y-p.h/2,width:p.w,height:p.h,rx:7,class:focus?'cld-node cld-focus-node':'cld-node'}));
+        let label=custom||nodes[id];
+        const txt=element('text',{x:p.x,y:p.y-((label.length-1)*7),class:'cld-node-label','text-anchor':'middle','dominant-baseline':'middle'});
+        for(let j=0;j<label.length;j++)txt.append(element('tspan',{x:p.x,dy:j===0?0:14},label[j]));
+        svg.append(txt);
+      }
+      function sign(svg,x,y,sig,delay=false){
+        svg.append(element('text',{x,y,class:'cld-sign','text-anchor':'middle','dominant-baseline':'middle'},sig+(delay?'  ||':'')));
+      }
+      function path(svg,d,sig,x,y,delay=false){
+        svg.append(element('path',{d,class:'cld-link'+(sig.includes('?')?' cld-conditional':''),'marker-end':'url(#rural-cld-focus-arrow)'}));
+        sign(svg,x,y,sig,delay);
+      }
+      function boundary(p,q,offset=0) {
+        const dx=q.x-p.x,dy=q.y-p.y;
+        const scale=Math.min(dx===0?Infinity:(p.w/2+offset)/Math.abs(dx),dy===0?Infinity:(p.h/2+offset)/Math.abs(dy));
+        return [p.x+dx*scale,p.y+dy*scale];
+      }
+      function line(svg,p,q,sig,delay=false,signSide=1) {
+        const u=boundary(p,q,0),v=boundary(q,p,2),dx=v[0]-u[0],dy=v[1]-u[1],len=Math.hypot(dx,dy)||1;
+        path(svg,`M ${u[0]} ${u[1]} L ${v[0]} ${v[1]}`,sig,(u[0]+v[0])/2-dy/len*12*signSide,(u[1]+v[1])/2+dx/len*12*signSide,delay);
+      }
+      function labelCenter(svg,x,y,step){
+        svg.append(element('text',{x,y,class:'cld-loop-label','text-anchor':'middle'},step.id));
+        svg.append(element('text',{x,y:y+17,class:'cld-loop-type','text-anchor':'middle'},step.type));
+      }
+      function drawRing(W,data){
+        const n=data.seq.length, bw=Math.min(156,Math.floor((W-54)/2)), bh=56;
+        if(n===2){
+          const H=196,x1=14+bw/2,x2=W-14-bw/2,y=97;
+          const svg=makeSvg(W,H,data.id+' '+data.title);
+          const pp=point(x1,y,bw,bh),qq=point(x2,y,bw,bh);
+          path(svg,`M ${x1} ${y-bh/2} C ${x1} 15 ${x2} 15 ${x2} ${y-bh/2-3}`,data.signs[0],W/2,31,data.delay?.includes(0));
+          path(svg,`M ${x2} ${y+bh/2} C ${x2} 180 ${x1} 180 ${x1} ${y+bh/2+3}`,data.signs[1],W/2,163,data.delay?.includes(1));
+          box(svg,pp,data.seq[0],true);box(svg,qq,data.seq[1]);return svg;
+        }
+        const top=46,rows=n<=4?2:3,spacing=124,H=top+spacing*(rows-1)+56;
+        const left=18+bw/2,right=W-18-bw/2,mid=W/2,bottom=top+spacing*(rows-1);
+        let xy;
+        if(n===3)xy=[[left,top],[right,top],[mid,bottom]];
+        else if(n===4)xy=[[left,top],[right,top],[right,bottom],[left,bottom]];
+        else if(n===5)xy=[[left,top],[right,top],[right,top+spacing],[right,bottom],[left,bottom]];
+        else xy=[[left,top],[right,top],[right,top+spacing],[right,bottom],[left,bottom],[left,top+spacing]];
+        const pos=xy.map(([x,y])=>point(x,y,bw,bh)),svg=makeSvg(W,H,data.id+' '+data.title);
+        pos.forEach((p,j)=>line(svg,p,pos[(j+1)%n],data.signs[j],data.delay?.includes(j)));
+        pos.forEach((p,j)=>box(svg,p,data.seq[j],j===0));
+        if(W>460 || n<=4)labelCenter(svg,W/2,top+(bottom-top)/2-4,data);
+        return svg;
+      }
+      function drawBranches(W,data){
+        const bh=52,bw=Math.min(166,W-50),branchW=Math.min(145,(W-38)/3), margin=(W-3*branchW)/4;
+        const branchX=[margin+branchW/2,2*margin+1.5*branchW,3*margin+2.5*branchW];
+        const H=data.branch==='readiness'?367:345,svg=makeSvg(W,H,data.id+' '+data.title+' with ground, air and local stabilization alternatives');
+        const y0=34,y1=112,y2=220,y3=326;
+        const cap=point(W/2,data.branch==='readiness'?y1:y0,bw,bh);
+        const branch=branchX.map(x=>point(x,data.branch==='readiness'?y2:y1+14,branchW,62));
+        const end=point(W/2,data.branch==='readiness'?y3:y2,bw,bh);
+        const upper=point(W/2,y0,bw,bh);
+        const bottom=point(W/2,data.branch==='readiness'?y3+82:y3-20,bw,bh);
+        if(data.branch==='readiness'){
+          line(svg,upper,cap,'+');
+          branch.forEach(q=>line(svg,cap,q,'+',true));
+          branch.forEach(q=>line(svg,q,end,'+'));
+          // Return arrow from achieved readiness to the shortfall, outside the branches.
+          const dx=W-5, yA=end.y+bh/2+9, yB=upper.y-bh/2-1;
+          path(svg,`M ${end.x+end.w/2} ${end.y} H ${dx} V ${upper.y} H ${upper.x+upper.w/2+3}`,'−',dx-8,(yA+yB)/2);
+          box(svg,upper,'d',true);box(svg,cap,'i');
+          box(svg,end,'r',true);
+        }else{
+          branch.forEach(q=>line(svg,cap,q,'+',true));
+          branch.forEach(q=>line(svg,q,end,'+'));
+          line(svg,end,bottom,'−');
+          path(svg,`M ${bottom.x+bottom.w/2} ${bottom.y} H ${W-5} V ${cap.y} H ${cap.x+cap.w/2+3}`,'+',W-13,(bottom.y+cap.y)/2);
+          box(svg,cap,'i',true);box(svg,end,'o');box(svg,bottom,'f');
+        }
+        const branchLabels=[['Ground','ambulance','availability'],['Air','ambulance','availability'],['Local ED /','obstetric','capacity']];
+        branch.forEach((q,j)=>box(svg,q,['g','a','h'][j],false,branchLabels[j]));
+        return svg;
+      }
+      function renderDiagram(){
+        if(step===0)return;
+        const W=Math.max(300,Math.round(graph.getBoundingClientRect().width));
+        const data=steps[step],svg=data.branch?drawBranches(W,data):drawRing(W,data);
+        loop.replaceChildren(svg);
+      }
+      function show(){
+        const data=steps[step]; heading.textContent=(step===0?'':data.id+' · ')+data.title;type.textContent=data.type;detail.textContent=data.detail;
+        count.textContent=(step+1)+' of '+steps.length+' · '+data.id;previous.disabled=step===0;
+        next.textContent=step===steps.length-1?'Back to full model':'Next: '+steps[step+1].id;
+        selectors.forEach(button=>button.setAttribute('aria-pressed',String(Number(button.getAttribute('data-loop-step'))===step)));
+        full.hidden=step!==0;loop.hidden=step===0;
+        renderDiagram();
+      }
+      selectors.forEach(button=>button.addEventListener('click',()=>{step=Number(button.getAttribute('data-loop-step'));show();}));
+      previous.addEventListener('click',()=>{if(step>0){step--;show();}});
+      next.addEventListener('click',()=>{step=step===steps.length-1?0:step+1;show();});
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(renderDiagram).observe(graph);
+      show();
+    })();
+  </script>
+</div>
+</section>
+<section id="queue" aria-labelledby="queue-heading"><h2 id="queue-heading">2. Queuing theory and reserve capacity</h2>
+<p>How does the chance of beginning service within a given queue waiting-time threshold change when staffed units, demand or service cycle times change? Compare alternative capacity configurations using an M/M/c model.</p>
+<div class="scenarios" aria-label="Illustrative scenarios">
+<button type="button" class="preset" data-preset="baseline" aria-pressed="true"><strong>Baseline</strong><small>One crew, 90-minute average cycle</small></button>
+<button type="button" class="preset" data-preset="closure" aria-pressed="false"><strong>Longer transport</strong><small>Illustrative increase of 60 minutes</small></button>
+<button type="button" class="preset" data-preset="extra" aria-pressed="false"><strong>Additional staffed unit</strong><small>Two equivalent crews</small></button>
+<button type="button" class="preset" data-preset="handoff" aria-pressed="false"><strong>Faster handoff</strong><small>Reduce handoff time by 15 minutes</small></button></div>
+<div class="dashboard">
+<div class="queue-results">
+<section class="panel" aria-labelledby="outcomes-heading"><h3 id="outcomes-heading">Queue performance</h3>
+<div class="metrics" aria-live="polite">
+<div class="metric"><span>Service starts within queue target</span><strong id="q-ready">—</strong></div>
+<div class="metric"><span>Expected utilization</span><strong id="q-rho">—</strong></div>
+<div class="metric"><span>Mean service cycle (minutes)</span><strong id="q-cycle">—</strong></div>
+<div class="metric"><span>Reserve margin vs. mean demand</span><strong id="q-reserve">—</strong></div>
+<div class="metric"><span>Probability of immediate service</span><strong id="q-immediate">—</strong></div>
+<div class="metric"><span>Mean queue wait (minutes)</span><strong id="q-wait">—</strong></div>
+</div><p class="muted" style="margin:12px 0 0">Queue waiting time is time until an appropriate homogeneous server becomes available, not time until arrival, treatment or successful clinical stabilization.</p></section>
+<section class="panel" aria-labelledby="capacity-heading"><h3 id="capacity-heading">Queue readiness by staffed capacity</h3><p class="muted" id="capacity-caption">Probability of starting service within the selected target.</p><div id="capacity-bars" role="img" aria-label="Capacity comparison"></div><p id="minimum-capacity" class="muted" style="margin:12px 0 0"></p></section>
+<section class="panel"><h3>Baseline comparison</h3><div class="table-wrap"><table><thead><tr><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">Current scenario</th></tr></thead><tbody id="q-comparison"></tbody></table></div></section>
+<p id="queue-status" aria-live="polite" role="status"></p>
+</div>
+<aside class="queue-controls">
+<section class="panel" aria-labelledby="assumption-heading"><h3 id="assumption-heading">Model assumptions</h3><p class="muted">Adjust any input to recalculate the steady-state model.</p>
+<div class="control"><div class="control-head"><label for="q-lambda">Emergency arrivals per hour</label><output id="out-lambda" for="q-lambda">0.30</output></div><input id="q-lambda" type="range" min="0.05" max="3" step="0.05" value="0.30"><div class="range-end"><span>0.05</span><span>3.00</span></div></div>
+<div class="control"><div class="control-head"><label for="q-units">Staffed identical ambulance units</label><output id="out-units" for="q-units">1</output></div><input id="q-units" type="range" min="1" max="8" step="1" value="1"><div class="range-end"><span>1</span><span>8</span></div></div>
+<div class="control"><div class="control-head"><label for="q-scene">On-scene service time</label><output id="out-scene" for="q-scene">20 min</output></div><input id="q-scene" type="range" min="10" max="60" step="5" value="20"><div class="range-end"><span>10</span><span>60 min</span></div></div>
+<div class="control"><div class="control-head"><label for="q-travel">Patient transport time</label><output id="out-travel" for="q-travel">30 min</output></div><input id="q-travel" type="range" min="5" max="180" step="5" value="30"><div class="range-end"><span>5</span><span>180 min</span></div></div>
+<div class="control"><div class="control-head"><label for="q-handoff">Hospital handoff time</label><output id="out-handoff" for="q-handoff">20 min</output></div><input id="q-handoff" type="range" min="5" max="120" step="5" value="20"><div class="range-end"><span>5</span><span>120 min</span></div></div>
+<div class="control"><div class="control-head"><label for="q-other">Dispatch, scene travel and reset</label><output id="out-other" for="q-other">20 min</output></div><input id="q-other" type="range" min="10" max="90" step="5" value="20"><div class="range-end"><span>10</span><span>90 min</span></div></div>
+<div class="control"><div class="control-head"><label for="q-target">Queue waiting-time target</label><output id="out-target" for="q-target">15 min</output></div><input id="q-target" type="range" min="0" max="60" step="5" value="15"><div class="range-end"><span>0</span><span>60 min</span></div></div>
+<div class="control"><div class="control-head"><label for="q-alpha">Illustrative reliability goal</label><output id="out-alpha" for="q-alpha">90%</output></div><input id="q-alpha" type="range" min="50" max="99" step="1" value="90"><div class="range-end"><span>50%</span><span>99%</span></div></div>
+<button class="btn" type="button" id="reset-queue">Reset to baseline</button></section></aside></div>
+</section>
+<div class="split" id="specification">
+<section class="panel"><h2>Model specification</h2><p>Let λ be the arrival rate per hour, c the number of equivalent staffed servers, and μ = 60 / cycle the mean service rate per server per hour. The model assumes independent Poisson arrivals, exponentially distributed service durations, an unbounded queue and first-come first-served allocation.</p><p class="formula">ρ = λ / (c μ)<br>RM = (c μ − λ) / λ = 1/ρ − 1</p><p>For a stable queue (ρ &lt; 1), with offered load a = λ/μ, the Erlang C wait probability is:</p><p class="formula">P_wait = [aᶜ/(c!(1−ρ))] / [Σ(n=0 to c−1) aⁿ/n! + aᶜ/(c!(1−ρ))]</p><p class="formula">P(Wq ≤ τ) = 1 − P_wait exp[−(c μ − λ) τ/60]<br>E(Wq) = 60 P_wait / (c μ − λ) minutes</p><p class="muted">τ is entered in minutes. In an unstable queue no finite stationary waiting-time distribution exists. An illustrative target is not a validated clinical standard.</p></section>
+<section class="panel"><h2>Interpretation and next steps</h2><p><strong>Try this:</strong> compare the longer transport scenario with the additional unit and faster handoff scenarios. Which changes improve the modeled probability of immediate service and meeting the queue target?</p><p>The simulator does not estimate mortality, morbidity, costs, scope-specific coverage, actual travel-time distributions, weather disruptions, unserved calls, end-to-end response times or a financially optimal reserve margin. The CLD includes these proposed interactions, which later versions will quantify through heterogeneous queues, discrete-event simulation, spatial analysis and system dynamics.</p><p>For the complete parameter dictionary, development roadmap, and research rationale, see the supporting laboratory page on One Health Policy and the <a href="https://onehealthpolicy.org/research-ideas/rural-emergency-service-readiness/">Specific Aims and conceptual framework</a>.</p></section></div>
+<section class="panel" style="margin-top:22px"><h2>Research foundation</h2><p>Green, L. V. (2006). Queueing analysis in healthcare. In R. W. Hall (Ed.), <em>Patient flow: Reducing delay in healthcare delivery</em> (pp. 281–307). Springer. <a href="https://doi.org/10.1007/978-0-387-33636-7_10">DOI</a>.</p><p>Larson, R. C. (1974). A hypercube queuing model for facility location and redistricting in urban emergency services. <em>Computers &amp; Operations Research, 1</em>(1), 67–95. <a href="https://doi.org/10.1016/0305-0548(74)90076-8">DOI</a>.</p><p>Eckstein, M., &amp; Chan, L. S. (2004). The effect of emergency department crowding on paramedic ambulance availability. <em>Annals of Emergency Medicine, 43</em>(1), 100–105. <a href="https://doi.org/10.1016/S0196-0644(03)00747-9">DOI</a>.</p><p>Meadows, D. H. (1999). <em>Leverage points: Places to intervene in a system.</em> Sustainability Institute. <a href="https://donellameadows.org/wp-content/userfiles/Leverage_Points.pdf">Full text</a>.</p><p>Sterman, J. D. (2001). System dynamics modeling: Tools for learning in a complex world. <em>California Management Review, 43</em>(4), 8–25. <a href="https://doi.org/10.2307/41166098">DOI</a>.</p></section>
+</main><footer>One Health Policy · Health Economics Laboratory · Version 0.1 · <a href="https://onehealthpolicy.org/">onehealthpolicy.org</a></footer>
+<script>
+(function(){
+'use strict';
+const keys=['lambda','units','scene','travel','handoff','other','target','alpha'];
+const baseline={lambda:0.3,units:1,scene:20,travel:30,handoff:20,other:20,target:15,alpha:90};
+const presets={baseline,closure:{...baseline,travel:90},extra:{...baseline,units:2},handoff:{...baseline,handoff:5}};
+const byId=id=>document.getElementById(id),inputs=Object.fromEntries(keys.map(k=>[k,byId('q-'+k)]));
+const pct=x=>Number.isFinite(x)?(x*100).toFixed(1)+'%':'—';
+const number=x=>Number.isFinite(x)?x.toFixed(1):'—';
+function calc(l,c,cycle,t){
+ const mu=60/cycle,rho=l/(c*mu),reserve=(c*mu-l)/l;
+ if(rho>=1)return{mu,rho,reserve,stable:false,ready:null,immediate:null,wait:null};
+ // Recurrence for Erlang B, then Erlang C; numerically stable for the supported range.
+ const a=l/mu;let B=1;for(let n=1;n<=c;n++)B=a*B/(n+a*B);
+ const P=B/(1-rho+rho*B),ready=1-P*Math.exp(-(c*mu-l)*t/60);
+ return {mu,rho,reserve,stable:true,ready:Math.max(0,Math.min(1,ready)),immediate:1-P,wait:60*P/(c*mu-l)};
+}
+const cycleOf=x=>x.scene+x.travel+x.handoff+x.other;
+function read(){return Object.fromEntries(keys.map(k=>[k,Number(inputs[k].value)]))}
+function assign(preset){keys.forEach(k=>{inputs[k].value=preset[k]});update();}
+function set(id,text,cls=''){const e=byId(id);e.textContent=text;e.className=cls}
+function row(label,b,s){const tr=document.createElement('tr');for(const [i,v] of [label,b,s].entries()){const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=v;tr.appendChild(cell)}return tr}
+function update(){
+ const x=read(),cy=cycleOf(x),cur=calc(x.lambda,x.units,cy,x.target),
+   bcy=cycleOf(baseline),b=calc(baseline.lambda,baseline.units,bcy,x.target);
+ keys.forEach(k=>{let text=k==='lambda'?x[k].toFixed(2):String(x[k]);if(['scene','travel','handoff','other','target'].includes(k))text+=' min';if(k==='alpha')text+='%';byId('out-'+k).textContent=text;});
+ const isSelected=cur.stable&&cur.ready>=x.alpha/100;
+ set('q-ready',cur.stable?pct(cur.ready):'Unstable',cur.stable?(isSelected?'good':'warn'):'warn');set('q-rho',pct(cur.rho),!cur.stable?'warn':'');
+ set('q-cycle',String(cy));set('q-reserve',pct(cur.reserve),cur.reserve<0?'warn':'');
+ set('q-immediate',cur.stable?pct(cur.immediate):'—');set('q-wait',cur.stable?number(cur.wait):'—');
+ const bars=byId('capacity-bars');bars.replaceChildren();const comparisons=[];
+ for(let c=1;c<=8;c++){
+   const r=calc(x.lambda,c,cy,x.target);comparisons.push({c,...r});
+   const line=document.createElement('div');line.className='chart-row';
+   const name=document.createElement('span');name.textContent=c+' '+(c===1?'unit':'units');
+   const track=document.createElement('div');track.className='track';const segment=document.createElement('div');segment.className=c===x.units?'current':'';segment.style.width=r.stable?100*r.ready+'%':'0%';track.append(segment);
+   const val=document.createElement('span');val.className='chart-val';val.textContent=r.stable?pct(r.ready):'Unstable';line.append(name,track,val);bars.append(line);
+ }
+ bars.setAttribute('aria-label','Probability of beginning service within '+x.target+' minutes by number of staffed units: '+comparisons.map(r=>r.c+' units '+(r.stable?pct(r.ready):'unstable')).join('; '));
+ byId('capacity-caption').textContent='Probability of beginning service within '+x.target+' minutes of queueing.';
+ const minimum=comparisons.find(r=>r.stable&&r.ready>=x.alpha/100);
+ byId('minimum-capacity').textContent=minimum?'Minimum among 1–8 modeled units to meet the '+x.alpha+'% illustrative queue target: '+minimum.c+' '+(minimum.c===1?'unit.':'units.'):'No configuration of up to eight equivalent units meets the selected target.';
+ byId('q-comparison').replaceChildren(row('Staffed units',baseline.units,x.units),row('Cycle minutes',bcy,cy),row('Capacity per hour',(baseline.units*b.mu).toFixed(2), (x.units*cur.mu).toFixed(2)),row('Utilization',pct(b.rho),pct(cur.rho)),row('Reserve margin',pct(b.reserve),pct(cur.reserve)),row('Immediate service',b.stable?pct(b.immediate):'Unstable',cur.stable?pct(cur.immediate):'Unstable'),row('Within current queue target',b.stable?pct(b.ready):'Unstable',cur.stable?pct(cur.ready):'Unstable'),row('Mean wait (min)',b.stable?number(b.wait):'—',cur.stable?number(cur.wait):'—'));
+ const status=byId('queue-status');status.className=cur.stable?'':'unstable';status.textContent=cur.stable?'Under the model assumptions, '+pct(cur.ready)+' of arrivals start service within '+x.target+' minutes of waiting; '+(isSelected?'the selected illustrative reliability goal is met.':'the selected illustrative reliability goal is not met.'):'Arrival demand equals or exceeds effective capacity. Stationary queue readiness and mean waiting time cannot be calculated; add staffed capacity or reduce cycle time or demand.';
+ document.querySelectorAll('[data-preset]').forEach(btn=>{const p=presets[btn.getAttribute('data-preset')];btn.setAttribute('aria-pressed',String(keys.every(k=>Math.abs(p[k]-x[k])<1e-8)))});
+}
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>assign(presets[btn.getAttribute('data-preset')])));
+keys.forEach(k=>inputs[k].addEventListener('input',update));byId('reset-queue').addEventListener('click',()=>assign(baseline));update();
+})();
+</script>
+</body></html>
