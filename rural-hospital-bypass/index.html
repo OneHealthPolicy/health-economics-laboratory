@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rural Hospital Bypass Laboratory</title>
+<style>
+body{margin:0;background:#f4f7fa;color:#183147;font:17px/1.55 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:24px}header,section{background:white;padding:clamp(16px,4vw,32px);border-radius:14px;margin-bottom:20px}header{background:#17354e;color:white}header a{color:#cfe9ff}h1,h2,h3{line-height:1.2}button,select,input{font:inherit}label{display:block;margin:12px 0}select{max-width:100%}input{width:100%}svg{width:100%;height:auto}output{font-weight:700}.legend{font-size:.9em}.baseline{color:#566778}.scenario{color:#00685d}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}details{padding:12px;border-bottom:1px solid #d5e0e8}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #d5e0e8}@media(max-width:730px){.layout{grid-template-columns:1fr}}
+</style>
+<main><header><p><a href="https://onehealthpolicy.org/health-economics-laboratory/rural-hospital-bypass/">One Health Policy · Rural Hospital Bypass</a></p><h1>Can a temporary service gap change where patients go?</h1><p>Version 0.1 · A teaching model with hypothetical inputs</p></header>
+<section id="cld"><h2>Explore the feedback loops</h2><label for="loop">Feedback loop</label><select id="loop"><option value="local">R1 · Local service viability</option><option value="referral">R2 · Receiving-hospital referrals</option><option value="response">B1 · Coverage response</option></select><p id="path" aria-live="polite"></p><p id="mechanism"></p></section>
+<section id="sdm"><h2>Run a service interruption</h2><div class="layout"><div><h3>Share of resident cases treated locally</h3><p class="legend"><span class="baseline">Dashed gray · No interruption</span> · <span class="scenario">Solid green · Selected scenario</span></p><svg viewBox="0 0 560 260" role="img" aria-labelledby="chart-title"><title id="chart-title">Monthly local share over 60 months</title><path d="M45 15V220H545 M45 117.5H545 M45 15H545" fill="none" stroke="#ccd6df"/><g fill="#43566a" font-size="12"><text x="4" y="19">100%</text><text x="11" y="121">50%</text><text x="20" y="224">0%</text><text x="44" y="241">0</text><text x="282" y="241">30</text><text x="525" y="241">59</text><text x="255" y="257">Month</text></g><polyline id="baseline" fill="none" stroke="#566778" stroke-width="3" stroke-dasharray="7 5"/><polyline id="scenario" fill="none" stroke="#00685d" stroke-width="3"/></svg><p id="result" aria-live="polite"></p></div>
+<div><label for="policy">Scenario</label><select id="policy"><option value="disruption">Temporary disruption</option><option value="support">Coverage stabilization</option><option value="baseline">No interruption</option></select><div id="inputs"></div></div></div>
+<details><summary>Model assumptions and interpretation</summary><p>At each month, local share equals the fraction of cases with staffed local availability multiplied by the conditional probability of choosing local care. The latter is a binary logit with a hypothetical 35-minute travel advantage for the local hospital and a referral preference term. The initial local capacity and referral preference are 0.85 and 0.72.</p><p>Underlying capacity adjusts over a 12-month time constant toward a floor of 0.25 and a target of 0.45 plus 0.75 times local share, capped at 1. Referral preference adjusts toward realized local share using the selected referral adjustment time. During the outage, effective availability is zero. Stabilization raises effective availability to at least 0.85 during its support window. Underlying capacity can adjust during that window.</p><p>All eligible cases are allocated to one of two hospitals. Case volume scales with monthly demand. The model holds demand, travel advantage, and case mix fixed within each run. Planned regionalization requires a separate case eligibility model. Coverage support is imposed by the scenario. An endogenous response to unmet local demand is represented in the conceptual diagram.</p></details>
+</section></main>
+<script>
+
+function simulate(p, scenario) {
+  let capacity = 0.85;
+  let referrals = 0.72;
+  const history = [];
+  for (let month = 0; month < 60; month++) {
+    const disrupted = scenario !== "baseline" && month >= 6 && month < 6 + p.outage;
+    const supported = scenario === "support" && month >= 6 + p.outage && month < 6 + p.outage + p.support;
+    const available = disrupted ? 0 : supported ? Math.max(capacity, 0.85) : capacity;
+    const localUtility = -0.35 + p.travel * 35 + 1.2 * (referrals - 0.5);
+    const localChoice = 1 / (1 + Math.exp(-localUtility));
+    const localShare = available * localChoice;
+    history.push({ month, available, referrals, localShare, cases: p.demand * localShare, bypass: 1 - localChoice });
+    const target = Math.max(0.25, Math.min(1, 0.45 + 0.75 * localShare));
+    capacity += (target - capacity) / 12;
+    referrals += (localShare - referrals) / p.delay;
+  }
+  return history;
+}
+const defaults = {"outage":6,"support":12,"delay":10,"travel":0.035,"demand":100};
+const sliders = [
+  ["outage", "Outage duration (months)", 1, 18, 1],
+  ["support", "Coverage support (months)", 0, 24, 1],
+  ["delay", "Referral adjustment time (months)", 1, 30, 1],
+  ["travel", "Travel disutility (log-odds per minute)", 0, 0.08, 0.005],
+  ["demand", "Eligible resident cases per month", 20, 300, 5]
+];
+const get = id => document.getElementById(id);
+for (const [key, label, min, max, step] of sliders) {
+  get("inputs").insertAdjacentHTML("beforeend", '<label for="' + key + '">' + label + ' <output id="' + key + '-value">' + defaults[key] + '</output></label><input id="' + key + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + defaults[key] + '">');
+  get(key).addEventListener("input", render);
+}
+const loops = {
+  local: ["Local case volume → financial contribution → staffed capacity → reliable service → local case volume", "The loop assumes positive contribution per case. Budgeting and recruitment can delay the capacity response."],
+  referral: ["Receiving-hospital volume → established referral relationships → future referrals → receiving-hospital volume", "Repeated use of the receiving hospital can sustain referrals even after local coverage returns."],
+  response: ["Local service gaps → pressure to restore coverage → staffed capacity → fewer local service gaps", "Coverage support models one possible policy response. The teaching model applies it for a fixed duration."]
+};
+function renderLoop() {
+  const [path, mechanism] = loops[get("loop").value];
+  get("path").textContent = path;
+  get("mechanism").textContent = mechanism;
+}
+function render() {
+  const p = Object.fromEntries(sliders.map(([key]) => [key, Number(get(key).value)]));
+  for (const [key] of sliders) get(key + "-value").value = p[key];
+  get("support").disabled = get("policy").value !== "support";
+  get("outage").disabled = get("policy").value === "baseline";
+  const baseline = simulate(p, "baseline");
+  const result = simulate(p, get("policy").value);
+  const points = values => values.map(v => (45 + 500 * v.month / 59) + "," + (220 - 205 * v.localShare)).join(" ");
+  get("baseline").setAttribute("points", points(baseline));
+  get("scenario").setAttribute("points", points(result));
+  const pct = n => (100 * n).toFixed(1) + "%";
+  const last = result[59];
+  const recovery = result[6 + p.outage];
+  const recoveryText = get("policy").value === "baseline" ? "" : " In the first month after the outage, local share is " + pct(recovery.localShare) + " versus " + pct(baseline[6 + p.outage].localShare) + " without interruption.";
+  get("result").textContent = "At month 59, " + pct(last.localShare) + " of cases stay local (" + last.cases.toFixed(1) + " cases per month), compared with " + pct(baseline[59].localShare) + " without interruption." + recoveryText;
+}
+get("loop").addEventListener("change", renderLoop);
+get("policy").addEventListener("change", render);
+renderLoop();
+render();
+</script></html>
